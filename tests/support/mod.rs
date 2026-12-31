@@ -253,11 +253,12 @@ pub fn lsp_det_binary() -> PathBuf {
 }
 
 /// `target/<profile>/examples/fake_lsp_server`.
-/// Test binaries are placed in `target/<profile>/deps/`, so walk from there.
+/// Found next to the lsp-det binary, which sits in `target/<profile>/` like the examples. Not
+/// walked up from the test binary (`std::env::current_exe`): where Cargo puts test binaries is
+/// an internal layout, and Cargo 1.100 moved them under `target/<profile>/build/<package>/<hash>/`.
 pub fn fake_upstream_binary() -> PathBuf {
-    let mut path = std::env::current_exe().expect("test binary path");
-    path.pop(); // deps/
-    path.pop(); // <profile>/
+    let mut path = lsp_det_binary();
+    path.pop(); // lsp-det
     path.push("examples");
     path.push(format!("fake_lsp_server{}", std::env::consts::EXE_SUFFIX));
     assert!(
